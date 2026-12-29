@@ -1,0 +1,6 @@
+{
+  "name": "ABC 100 Academy",
+  "description": "The classic 100-box A/B/C strategy game with ABC/CBA scoring, a board-aware tactical teacher, a progressive learning academy, and permanent player profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-baize: #132A2E;
+  --color-baize-deep: #0D1E21;
+  --color-baize-light: #1C3C42;
+  --color-ivory: #FAF8F3;
+  --color-parchment: #F2ECE1;
+  --color-walnut: #2D231C;
+  --color-walnut-edge: #4A3A2E;
+  --color-grid-line: #D8CFC0;
+  --color-ink: #1C2326;
+  --color-ink-muted: #566166;
+  --color-letter-a: #1D4ED8;
+  --color-letter-b: #047857;
+  --color-letter-c: #B45309;
+  --color-player: #1D4ED8;
+  --color-rival: #C2410C;
+  --color-brass: #C69C4E;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Tactile piece drop and triad pop animations (compositor-only, <=200ms) */
+@keyframes tilePop {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes subtleFade {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scoreFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1);
+  }
+}
+
+.animate-tile-pop {
+  animation: tilePop 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-subtle-fade {
+  animation: subtleFade 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-score-float {
+  animation: scoreFloat 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-tile-pop,
+  .animate-subtle-fade,
+  .animate-score-float {
+    animation: none;
+  }
+}
+
+/* Clean custom scrollbars for side panels */
+.panel-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.panel-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: rgba(28, 35, 38, 0.16);
+  border-radius: 3px;
+}
+.panel-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(28, 35, 38, 0.28);
+}

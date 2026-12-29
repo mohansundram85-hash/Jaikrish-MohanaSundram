@@ -1,0 +1,298 @@
+{
+  "entities": {
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Permanent unique username reservation preventing duplicates across all players.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayUsername": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayUsername", "createdAt"]
+    },
+    "PlayerProfile": {
+      "title": "PlayerProfile",
+      "description": "Permanent non-PII player identity, academy progress, achievements, and cumulative statistics.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "usernameKey": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-z0-9_]+$"
+        },
+        "rankTitle": {
+          "type": "string",
+          "enum": ["Novice", "Apprentice", "Tactician", "Strategist", "Academy Scholar", "Master"]
+        },
+        "xp": { "type": "number" },
+        "rating": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "matchesWon": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "bestCombo": { "type": "number" },
+        "totalTriads": { "type": "number" },
+        "bestMoveCount": { "type": "number" },
+        "mistakeCount": { "type": "number" },
+        "blunderCount": { "type": "number" },
+        "starsTotal": { "type": "number" },
+        "lessonsCompleted": { "type": "array" },
+        "lessonStars": { "type": "object" },
+        "achievements": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "username",
+        "usernameKey",
+        "rankTitle",
+        "xp",
+        "rating",
+        "matchesPlayed",
+        "matchesWon",
+        "bestScore",
+        "bestCombo",
+        "totalTriads",
+        "bestMoveCount",
+        "mistakeCount",
+        "blunderCount",
+        "starsTotal",
+        "lessonsCompleted",
+        "lessonStars",
+        "achievements",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Solo match record created automatically when a player starts a match and locked when completed.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed"]
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["gentle", "club", "master"]
+        },
+        "ruleMode": {
+          "type": "string",
+          "enum": ["alternating"]
+        },
+        "playerScore": { "type": "number" },
+        "rivalScore": { "type": "number" },
+        "outcome": {
+          "type": "string",
+          "enum": ["in_progress", "win", "loss", "draw"]
+        },
+        "bestCombo": { "type": "number" },
+        "bestMoves": { "type": "number" },
+        "inaccuracies": { "type": "number" },
+        "mistakes": { "type": "number" },
+        "blunders": { "type": "number" },
+        "totalMoves": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "status",
+        "difficulty",
+        "ruleMode",
+        "playerScore",
+        "rivalScore",
+        "outcome",
+        "bestCombo",
+        "bestMoves",
+        "inaccuracies",
+        "mistakes",
+        "blunders",
+        "totalMoves",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GameRoom": {
+      "title": "GameRoom",
+      "description": "Real-time two-player 100-box A/B/C room enforcing one letter per turn and no extra turns after scoring.",
+      "type": "object",
+      "properties": {
+        "roomCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "hostId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "hostUsername": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "guestId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "guestUsername": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["waiting", "active", "finished", "cancelled"]
+        },
+        "ruleMode": {
+          "type": "string",
+          "enum": ["alternating"]
+        },
+        "isPublic": { "type": "boolean" },
+        "board": { "type": "array" },
+        "triadKeys": { "type": "array" },
+        "triadOwners": { "type": "array" },
+        "hostScore": { "type": "number" },
+        "guestScore": { "type": "number" },
+        "turnSide": {
+          "type": "string",
+          "enum": ["host", "guest"]
+        },
+        "moveCount": { "type": "number" },
+        "lastMoveIndex": { "type": "number" },
+        "winnerSide": {
+          "type": "string",
+          "enum": ["", "host", "guest", "draw"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "roomCode",
+        "hostId",
+        "hostUsername",
+        "guestId",
+        "guestUsername",
+        "status",
+        "ruleMode",
+        "isPublic",
+        "board",
+        "triadKeys",
+        "triadOwners",
+        "hostScore",
+        "guestScore",
+        "turnSide",
+        "moveCount",
+        "lastMoveIndex",
+        "winnerSide",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public competitive standing entry with username and scores only (no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 20,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "rating": { "type": "number" },
+        "wins": { "type": "number" },
+        "matchesPlayed": { "type": "number" },
+        "lessonsCount": { "type": "number" },
+        "starsTotal": { "type": "number" },
+        "bestScore": { "type": "number" },
+        "isPublic": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "username",
+        "rating",
+        "wins",
+        "matchesPlayed",
+        "lessonsCount",
+        "starsTotal",
+        "bestScore",
+        "isPublic",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/usernames/{usernameKey}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique permanent username reservations locked to owner UID."
+    },
+    "/players/{userId}": {
+      "schema": { "$ref": "#/entities/PlayerProfile" },
+      "description": "Player permanent identity, stats, achievements, and academy mastery."
+    },
+    "/players/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Solo match history scoped under each player; created on match start, locked on completion."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/GameRoom" },
+      "description": "Online multiplayer 100-box rooms enforcing strict alternating one-letter turns."
+    },
+    "/leaderboard/{userId}": {
+      "schema": { "$ref": "#/entities/LeaderboardEntry" },
+      "description": "Non-PII competitive standings readable by authenticated players."
+    }
+  }
+}

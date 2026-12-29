@@ -1,0 +1,127 @@
+rules_version = '2';
+
+// DRAFT ONLY — DO NOT DEPLOY until:
+// 1. Project owner grants roles/datastore.user to the runtime service account.
+// 2. Live Admin SDK read/write/read-back/delete diagnostic probe passes (HTTP 200).
+// 3. Client services (roomService, profileService, socialService) are switched to
+//    call the /api/* endpoints implemented in src/server/platformRoutes.ts.
+// 4. All two-account Google Sign-In E2E tests pass.
+//
+// Rollback: restore firestore.rules from firestore.rules.backup and deploy.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsernameKey(key) {
+      return key is string && key.size() >= 3 && key.size() <= 20 && key.matches('^[a-z0-9_]+$');
+    }
+
+    function isValidRoomCode(code) {
+      return code is string && code.size() == 6 && code.matches('^[A-Z0-9]{6}$');
+    }
+
+    function isRoomParticipant(data) {
+      return isSignedIn() && (data.hostId == request.auth.uid || data.guestId == request.auth.uid);
+    }
+
+    // All writes flow exclusively through the verified Express + Firebase Admin SDK backend.
+    // Authenticated least-privilege reads and real-time listeners remain preserved.
+
+    match /usernames/{usernameKey} {
+      allow get: if isSignedIn() && isValidUsernameKey(usernameKey);
+      allow list, write: if false;
+    }
+
+    match /players/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list, write: if false;
+
+      match /matches/{matchId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(matchId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow write: if false;
+      }
+    }
+
+    match /rooms/{roomId} {
+      allow get: if isSignedIn() && isValidRoomCode(roomId) &&
+        (resource == null || resource.data.isPublic == true || resource.data.status == 'waiting' || isRoomParticipant(resource.data));
+      allow list: if isSignedIn() &&
+        (resource.data.isPublic == true || resource.data.hostId == request.auth.uid || resource.data.guestId == request.auth.uid);
+      allow write: if false;
+
+      match /moves/{requestId} {
+        allow read, write: if false;
+      }
+    }
+
+    match /leaderboard/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.isPublic == true;
+      allow write: if false;
+    }
+
+    match /friends/{pairId} {
+      allow get: if isSignedIn() && (resource == null || resource.data.userA == request.auth.uid || resource.data.userB == request.auth.uid);
+      allow list: if isSignedIn() && (resource.data.userA == request.auth.uid || resource.data.userB == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /blocks/{blockId} {
+      allow get: if isSignedIn() && (resource == null || resource.data.blockerId == request.auth.uid);
+      allow list: if isSignedIn() && resource.data.blockerId == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /reports/{reportId} {
+      allow read, write: if false;
+    }
+
+    match /invites/{inviteId} {
+      allow get: if isSignedIn() && (resource == null || resource.data.inviterId == request.auth.uid || resource.data.inviteeId == request.auth.uid);
+      allow list: if isSignedIn() && (resource.data.inviterId == request.auth.uid || resource.data.inviteeId == request.auth.uid);
+      allow write: if false;
+    }
+
+    match /notifications/{userId}/items/{notifId} {
+      allow get, list: if isOwner(userId) && isValidId(userId);
+      allow write: if false;
+    }
+
+    match /presence/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.online == true;
+      allow write: if false;
+    }
+
+    match /tournaments/{tournamentId} {
+      allow get: if isSignedIn() && isValidId(tournamentId) &&
+        (resource == null || resource.data.isPrivate == false || resource.data.hostId == request.auth.uid || request.auth.uid in resource.data.participantIds);
+      allow list: if isSignedIn() &&
+        (resource.data.isPrivate == false || resource.data.hostId == request.auth.uid || request.auth.uid in resource.data.participantIds);
+      allow write: if false;
+    }
+
+    match /matchmaking/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.status == 'searching';
+      allow write: if false;
+    }
+  }
+}
